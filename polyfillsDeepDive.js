@@ -1,100 +1,120 @@
-// ====================== WHAT IS A POLYFILL? ======================
+"use strict";
 
-// Interviewer: "Bhai, agar main JS se .map() hata doon, toh kya tu apna .map() bana sakta hai?"
-// Hum: "Bilkul! Hum Prototype ka use karke naya method inject kar denge."
+// EDUCATIONAL POLYFILLS
+// These implementations cover common behavior and edge cases. They are not
+// complete replacements for the ECMAScript specification.
 
+// 1. MAP: preserve sparse-array holes and callback arguments.
+if (!Array.prototype.myMap) {
+    Object.defineProperty(Array.prototype, "myMap", {
+        configurable: true,
+        writable: true,
+        value: function (callback, thisArg) {
+            if (this == null) throw new TypeError("myMap called on null or undefined");
+            if (typeof callback !== "function") throw new TypeError("callback must be a function");
 
-// ====================== 1. MAP POLYFILL ======================
+            const array = Object(this);
+            const length = Math.min(Math.max(Number(array.length) || 0, 0), Number.MAX_SAFE_INTEGER);
+            const result = new Array(length);
 
-// Pehle samjho .map() karta kya hai: 
-// 1. Ek naya array banata hai.
-// 2. Har element pe ek function chalata hai.
-// 3. Result ko naye array mein push karta hai.
+            for (let index = 0; index < length; index++) {
+                if (index in array) {
+                    result[index] = callback.call(thisArg, array[index], index, array);
+                }
+            }
 
-if (!Array.prototype.myMap) { // Check ki kahin pehle se toh nahi hai
-    Array.prototype.myMap = function(callback) {
-        let temp = [];
-        // 'this' yaha us array ko point kar raha hai jispe myMap call hua hai
-        for (let i = 0; i < this.length; i++) {
-            temp.push(callback(this[i], i, this));
+            return result;
         }
-        return temp;
-    };
+    });
 }
 
-const nums = [1, 2, 3];
-const doubled = nums.myMap((num) => num * 2);
-console.log("Custom Map Result:", doubled); // [2, 4, 6]
-
-
-// ====================== 2. FILTER POLYFILL ======================
-
-// Filter kya karta hai? 
-// Ek condition check karta hai, agar true ho tabhi naye array mein daalta hai.
-
+// 2. FILTER: only existing indexes are visited; selected values are compacted.
 if (!Array.prototype.myFilter) {
-    Array.prototype.myFilter = function(callback) {
-        let temp = [];
-        for (let i = 0; i < this.length; i++) {
-            // Agar callback true return kare tabhi push karo
-            if (callback(this[i], i, this)) {
-                temp.push(this[i]);
+    Object.defineProperty(Array.prototype, "myFilter", {
+        configurable: true,
+        writable: true,
+        value: function (callback, thisArg) {
+            if (this == null) throw new TypeError("myFilter called on null or undefined");
+            if (typeof callback !== "function") throw new TypeError("callback must be a function");
+
+            const array = Object(this);
+            const length = Math.min(Math.max(Number(array.length) || 0, 0), Number.MAX_SAFE_INTEGER);
+            const result = [];
+
+            for (let index = 0; index < length; index++) {
+                if (index in array && callback.call(thisArg, array[index], index, array)) {
+                    result.push(array[index]);
+                }
             }
+
+            return result;
         }
-        return temp;
-    };
+    });
 }
 
-const filtered = nums.myFilter((num) => num > 1);
-console.log("Custom Filter Result:", filtered); // [2, 3]
-
-
-// ====================== 3. REDUCE POLYFILL (The Boss) ======================
-
-// Reduce sabse tricky hai kyunki isme 'accumulator' hota hai.
-// Syntax: array.reduce(callback, initialValue)
-
+// 3. REDUCE: supports omitted initialValue, sparse arrays and empty arrays.
 if (!Array.prototype.myReduce) {
-    Array.prototype.myReduce = function(callback, initialValue) {
-        let accumulator = initialValue;
-        
-        for (let i = 0; i < this.length; i++) {
-            // Agar initialValue nahi di, toh pehla element hi accumulator ban jata hai
-            if (accumulator !== undefined) {
-                accumulator = callback(accumulator, this[i], i, this);
+    Object.defineProperty(Array.prototype, "myReduce", {
+        configurable: true,
+        writable: true,
+        value: function (callback, initialValue) {
+            if (this == null) throw new TypeError("myReduce called on null or undefined");
+            if (typeof callback !== "function") throw new TypeError("callback must be a function");
+
+            const array = Object(this);
+            const length = Math.min(Math.max(Number(array.length) || 0, 0), Number.MAX_SAFE_INTEGER);
+            const hasInitialValue = arguments.length > 1;
+            let index = 0;
+            let accumulator;
+
+            if (hasInitialValue) {
+                accumulator = initialValue;
             } else {
-                accumulator = this[i];
+                while (index < length && !(index in array)) index++;
+                if (index >= length) throw new TypeError("Reduce of empty array with no initial value");
+                accumulator = array[index++];
             }
+
+            for (; index < length; index++) {
+                if (index in array) {
+                    accumulator = callback(accumulator, array[index], index, array);
+                }
+            }
+
+            return accumulator;
         }
-        return accumulator;
-    };
+    });
 }
 
-const sum = nums.myReduce((acc, curr) => acc + curr, 0);
-console.log("Custom Reduce Result (Sum):", sum); // 6
-
-
-// ====================== 4. BIND POLYFILL (Advanced) ======================
-
-// .bind() ek naya function return karta hai jisme 'this' fixed hota hai.
-// Ye interview mein 100% pucha jata hai.
-
-let user = { name: "Nikhil" };
-function printName(city) {
-    console.log(`${this.name} lives in ${city}`);
-}
-
+// 4. BIND: basic educational implementation.
+// Note: this version does not implement constructor behavior or name/length
+// metadata. Native Function.prototype.bind is more complete.
 if (!Function.prototype.myBind) {
-    Function.prototype.myBind = function(...args) {
-        let obj = this; // 'this' yaha printName function hai
-        let params = args.slice(1); // Pehla arg object hota hai, baaki params
-        
-        return function(...args2) {
-            // apply() ka use karke context set kar rahe hain
-            obj.apply(args[0], [...params, ...args2]);
-        };
-    };
+    Object.defineProperty(Function.prototype, "myBind", {
+        configurable: true,
+        writable: true,
+        value: function (thisArg, ...boundArgs) {
+            if (typeof this !== "function") throw new TypeError("myBind target must be callable");
+            const target = this;
+
+            return function (...callArgs) {
+                return target.apply(thisArg, [...boundArgs, ...callArgs]);
+            };
+        }
+    });
 }
 
-const myInfo = printName.myBind(user, "Jabalpur");
-myInfo(); // "Nikhil lives in Jabalpur"
+// 5. BASIC EXAMPLES
+const numbers = [1, 2, 3];
+console.log(numbers.myMap((number) => number * 2)); // [2, 4, 6]
+console.log(numbers.myFilter((number) => number > 1)); // [2, 3]
+console.log(numbers.myReduce((sum, number) => sum + number, 0)); // 6
+console.log([, 2, , 4].myMap((value) => value * 2)); // [empty, 4, empty, 8]
+console.log([, 2, , 4].myReduce((sum, value) => sum + value)); // 6
+
+const user = { name: "Nikhil" };
+function introduce(city) {
+    return `${this.name} lives in ${city}`;
+}
+const introduceNikhil = introduce.myBind(user, "Jabalpur");
+console.log(introduceNikhil()); // Nikhil lives in Jabalpur
