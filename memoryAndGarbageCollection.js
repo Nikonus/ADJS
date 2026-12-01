@@ -1,61 +1,62 @@
-// ====================== SDE-2 LEVEL: MEMORY MANAGEMENT ======================
+"use strict";
 
-// JS mein memory management "Automatic" hai, par as a Senior Dev, 
-// tujhe pata hona chahiye ki 'Garbage Collector' (GC) ko bewakoof kaise nahi banana.
+// MEMORY MANAGEMENT AND GARBAGE COLLECTION
 
+// JavaScript manages memory automatically. Developers still need to avoid
+// retaining references longer than necessary.
 
-// ====================== 1. THE MEMORY LIFE CYCLE ======================
+// 1. MEMORY LIFECYCLE
+// Allocation: memory is reserved for values and objects.
+// Usage: the program reads or changes those values.
+// Release: unreachable memory becomes eligible for garbage collection.
 
-/**
- * 1. Allocation: Memory reserve karna (e.g., const a = {}).
- * 2. Usage: Read/Write operations.
- * 3. Release: Jab kaam khatam, memory free karna (Garbage Collection).
- */
+// 2. REACHABILITY
+// Modern JavaScript engines commonly use tracing garbage collectors.
+// They start from roots (such as active execution contexts and globals),
+// mark reachable objects, and reclaim unreachable objects.
+// Exact collection timing is engine-controlled.
 
+// 3. COMMON SOURCES OF UNNECESSARY RETENTION
 
-// ====================== 2. HOW GARBAGE COLLECTION WORKS? ======================
-
-// Modern JS uses "Mark-and-Sweep" Algorithm.
-// 1. Root (Global Object) se shuru karo.
-// 2. Dekho kaunse objects "reachable" hain.
-// 3. Jo unreachable hain, unhe "Sweep" (delete) kar do.
-
-
-
-
-// ====================== 3. COMMON MEMORY LEAKS (The SDE-2 Trap) ======================
-
-// A. Global Variables: Ye kabhi GC nahi hote jab tak tab close na ho.
-function leak() {
-    leakedVar = "Main memory mein phasa rahoonga"; // 'var/let/const' missing = Global
+// A. Accidental globals are prevented by strict mode.
+function createLocalValue() {
+    const localValue = "Scoped value";
+    return localValue;
 }
 
-// B. Forgotten Timers:
-const data = loadHeavyData();
-setInterval(() => {
-    // Agar ye timer chalta raha, toh 'data' kabhi delete nahi hoga 
-    // bhale hi iski zarurat na ho.
-    console.log(data);
-}, 1000);
+// B. Long-lived timers can retain values through their closures.
+// Always keep the timer handle when the work may need to be stopped.
+function startPolling(data, intervalMs = 1000) {
+    const timerId = setInterval(() => {
+        console.log("Polling:", data);
+    }, intervalMs);
 
-// C. Closures: 
-// SDE-2 Interview Question: "Kya closure memory leak kar sakta hai?"
-// Answer: Haan, agar inner function bade variables ko capture karke rakhe 
-// aur wo inner function kahin store ho jaye.
+    return function stopPolling() {
+        clearInterval(timerId);
+    };
+}
 
+const stopPolling = startPolling({ status: "active" });
+stopPolling(); // Stop immediately in this demonstration.
 
-// ====================== 4. WEAKMAP & WEAKSET (SDE-2 Secret Weapon) ======================
+// C. Closures retain variables they need. This is useful, not automatically
+// a memory leak. A leak occurs when retained data is no longer needed.
+function createCounter() {
+    let count = 0;
+    return () => ++count;
+}
 
-// Normal Map/Set object ko "alive" rakhte hain.
-// WeakMap/WeakSet allow karte hain GC ko memory free karne mein agar 
-// sirf wahi reference bacha ho.
+const counter = createCounter();
+console.log(counter()); // 1
+console.log(counter()); // 2
 
-let heavyObj = { id: 1, data: new Array(10000).fill("🚀") };
-
+// 4. MAP VS WEAKMAP
+// Map strongly retains its keys. WeakMap does not keep an object key alive
+// solely because it is a key in that WeakMap.
+let heavyObject = { id: 1, data: new Array(10_000).fill("data") };
 const metadata = new WeakMap();
-metadata.set(heavyObj, "Private Info");
+metadata.set(heavyObject, { label: "private metadata" });
 
-// Jab hum heavyObj ko null karenge:
-heavyObj = null; 
-// Ab 'metadata' se wo entry automatically delete ho jayegi 
-// agle GC cycle mein. Normal Map mein ye nahi hota!
+heavyObject = null;
+// The WeakMap entry may now be collected, but collection is not immediate
+// or directly observable. WeakMap is not an enumerable collection.
