@@ -60,8 +60,8 @@ Each topic will progressively include:
 ## Repository improvement plan
 
 - [x] Review existing examples and identify correctness issues.
-- [ ] Complete bug fixes across existing examples.
-- [ ] Add automated tests and validation scripts.
+- [ ] Complete the remaining correctness and documentation fixes across all examples.
+- [x] Add automated regression tests and a cross-platform syntax checker.
 - [ ] Organize examples into topic-based directories.
 - [ ] Add references and deeper explanations.
 - [ ] Continue with advanced JavaScript concepts.
