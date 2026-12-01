@@ -3,58 +3,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>GitHub API Request</title>
 </head>
 <body>
-    
+    <pre id="output">Loading GitHub profile...</pre>
 
     <script>
+        const requestUrl = "https://api.github.com/users/Nikonus";
+        const output = document.querySelector("#output");
+        const xhr = new XMLHttpRequest();
 
-// Yaha pe hum GitHub API ka URL define kar rahe hain
-// Ye URL ek specific user (Nikonus) ki public info deta hai
-const requestUrl = "https://api.github.com/users/Nikonus";
+        xhr.open("GET", requestUrl);
 
+        xhr.onreadystatechange = function () {
+            // Parse JSON only after the complete response has arrived.
+            if (xhr.readyState !== XMLHttpRequest.DONE) return;
 
-// Yaha hum XMLHttpRequest ka object bana rahe hain
-// Iska kaam hota hai browser se server ko request bhejna
-const xhr = new XMLHttpRequest(); 
+            if (xhr.status >= 200 && xhr.status < 300) {
+                try {
+                    const data = JSON.parse(xhr.responseText);
+                    output.textContent = JSON.stringify({
+                        login: data.login,
+                        followers: data.followers,
+                        publicRepos: data.public_repos,
+                        profile: data.html_url
+                    }, null, 2);
+                } catch (error) {
+                    output.textContent = `Invalid JSON response: ${error.message}`;
+                }
+            } else {
+                output.textContent = `Request failed with HTTP status ${xhr.status}`;
+            }
+        };
 
+        xhr.onerror = function () {
+            output.textContent = "Network error while requesting the GitHub profile.";
+        };
 
-// Yaha hum request ko configure kar rahe hain
-// "GET" matlab: sirf data lena hai, kuch bhejna nahi
-// requestUrl wo address hai jaha request jaayegi
-xhr.open("GET", requestUrl);
-
-
-// Ye function tab-tab chalega jab request ki state change hogi
-// readyState 0 se 4 tak hota hai
-xhr.onreadystatechange = function () {
-
-    // Har state change pe console me readyState print kar rahe hain
-    // taaki hame pata chale request kis stage pe hai
-    console.log(xhr.readyState); 
-
-    // Yaha hum check kar rahe hain agar readyState === 3 ho
-    // 3 ka matlab: data aa raha hai (loading stage)
-    if (xhr.readyState === 3) {
-
-        // responseText ek string hoti hai
-        // JSON.parse ka use karke hum usko JS object bana rahe hain
-        const data = JSON.parse(this.responseText);
-
-        // Pura data console me dekhne ke liye
-        console.log(data);
-        
-        // Sirf followers count print kar rahe hain
-        console.log(data.followers);
-    } 
-};
-
-
-// Yaha actual request server ko bheji ja rahi hai
-// Iske bina kuch bhi nahi hoga
-xhr.send();
-
+        xhr.send();
     </script>
 </body>
 </html>
