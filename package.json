@@ -5,6 +5,6 @@
   "description": "Hands-on JavaScript learning notes and educational implementations",
   "scripts": {
     "test": "node --test",
-    "check": "node --check advancedPromisePolyfills.js && node --check polyfillsDeepDive.js && node --check memoryAndGarbageCollection.js && node --check staticprop.js && node --check inheritance.js && node --check mathpi.js"
+    "check": "node scripts/check.js"
   }
 }
