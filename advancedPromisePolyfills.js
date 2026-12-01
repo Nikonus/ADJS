@@ -1,47 +1,59 @@
-// ====================== SDE-2 LEVEL: PROMISE.ALL POLYFILL ======================
+"use strict";
 
-// Challenge: Ek aisa function bana jo multiple promises le, 
-// aur tabhi resolve ho jab SARE resolve ho jayein. 
-// Agar ek bhi fail hua, toh turant reject!
+// EDUCATIONAL Promise.all POLYFILL
+// Promise.all accepts an iterable, preserves input order, resolves when all
+// inputs fulfill, and rejects as soon as an input rejects.
 
 if (!Promise.myAll) {
-    Promise.myAll = function(promises) {
-        return new Promise((resolve, reject) => {
-            let results = [];
-            let completedPromises = 0;
+    Object.defineProperty(Promise, "myAll", {
+        configurable: true,
+        writable: true,
+        value: function (iterable) {
+            return new Promise((resolve, reject) => {
+                // Array.from also validates the iterable and converts values
+                // into an indexed collection. Errors are caught by the
+                // Promise constructor and reject the returned promise.
+                const items = Array.from(iterable);
+                const results = new Array(items.length);
 
-            // Edge case: Empty array
-            if (promises.length === 0) {
-                resolve(results);
-                return;
-            }
+                if (items.length === 0) {
+                    resolve(results);
+                    return;
+                }
 
-            promises.forEach((promise, index) => {
-                // Promise.resolve use kiya taaki agar value promise na ho tab bhi handle ho jaye
-                Promise.resolve(promise)
-                    .then((val) => {
-                        results[index] = val; // Order maintain karna zaroori hai
-                        completedPromises++;
+                let fulfilledCount = 0;
 
-                        // Jab saare complete ho jayein
-                        if (completedPromises === promises.length) {
-                            resolve(results);
-                        }
-                    })
-                    .catch((err) => {
-                        // Ek bhi fail = Sab fail
-                        reject(err);
-                    });
+                items.forEach((item, index) => {
+                    Promise.resolve(item).then(
+                        (value) => {
+                            results[index] = value;
+                            fulfilledCount++;
+
+                            if (fulfilledCount === items.length) {
+                                resolve(results);
+                            }
+                        },
+                        reject
+                    );
+                });
             });
-        });
-    };
+        }
+    });
 }
 
-// Testing SDE-2 Polyfill
-const p1 = Promise.resolve(10);
-const p2 = new Promise((res) => setTimeout(() => res(20), 1000));
-const p3 = 30; // Non-promise value
+// EXAMPLES
+const first = Promise.resolve(10);
+const second = new Promise((resolve) => setTimeout(() => resolve(20), 100));
+const third = 30; // Non-promise values are accepted.
 
-Promise.myAll([p1, p2, p3])
-    .then(res => console.log("Promise.all Result:", res)) // [10, 20, 30]
-    .catch(err => console.error(err));
+Promise.myAll([first, second, third])
+    .then((values) => console.log("Resolved in input order:", values))
+    .catch((error) => console.error("Rejected:", error));
+
+// Empty iterable resolves to an empty array.
+Promise.myAll([]).then(console.log); // []
+
+// A rejection rejects the aggregate promise.
+Promise.myAll([Promise.resolve("ok"), Promise.reject(new Error("failed"))])
+    .then(console.log)
+    .catch((error) => console.log("Expected rejection:", error.message));
