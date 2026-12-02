@@ -20,6 +20,7 @@ This is a learning repository, not a production utility library. Custom polyfill
 
 | Topic | Current examples |
 |---|---|
+| Execution context and call stack | `executionContext.js` |
 | Scope and closures | `scope&closure.js`, `iife.js` |
 | Objects and prototypes | `prototype.js`, `protype2.js`, `gettersetter.js` |
 | Classes and inheritance | `MYclasses.js`, `inheritance.js`, `staticprop.js`, `callThis.js` |
