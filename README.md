@@ -28,6 +28,7 @@ This is a learning repository, not a production utility library. Custom polyfill
 | Event loop | `eventLoopDeepDive.js` |
 | Iterators and generators | `generatorsIterators.js` |
 | Symbols and well-known symbols | `symbolsDeepDive.js` |
+| Map, Set, WeakMap and WeakSet | `mapSetDeepDive.js` |
 | Polyfills | `polyfillsDeepDive.js` |
 | Metaprogramming | `proxyReflectDeepDive.js` |
 | Functional programming | `functionalCurrying.js` |
@@ -45,6 +46,7 @@ node eventLoopDeepDive.js
 node promises.js
 node polyfillsDeepDive.js
 node symbolsDeepDive.js
+node mapSetDeepDive.js
 ```
 
 Browser-focused examples (`.html`) should be opened in a browser. Some examples intentionally demonstrate browser APIs and require a DOM.
