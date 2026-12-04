@@ -25,6 +25,7 @@ This is a learning repository, not a production utility library. Custom polyfill
 | Objects and prototypes | `prototype.js`, `protype2.js`, `gettersetter.js` |
 | Classes and inheritance | `MYclasses.js`, `inheritance.js`, `staticprop.js`, `callThis.js` |
 | Asynchronous JavaScript | `promises.js`, `advancedPromisePolyfills.js` |
+| Error handling | `errorHandlingDeepDive.js` |
 | Event loop | `eventLoopDeepDive.js` |
 | Iterators and generators | `generatorsIterators.js` |
 | Symbols and well-known symbols | `symbolsDeepDive.js` |
@@ -45,6 +46,7 @@ Use a current Node.js LTS release for standalone JavaScript examples:
 ```bash
 node eventLoopDeepDive.js
 node promises.js
+node errorHandlingDeepDive.js
 node polyfillsDeepDive.js
 node symbolsDeepDive.js
 node mapSetDeepDive.js
